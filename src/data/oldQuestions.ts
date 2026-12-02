@@ -1,12 +1,103 @@
 import type { Question } from './types'
 
 /**
- * A régi ZH digitalizált kérdései (regi_zh1.jpg, regi_zh2.jpg → 7–20. kérdés).
- * Az 1–6. kérdés nem szerepelt a fotókon.
+ * A régi ZH digitalizált kérdései (zh_3.jpg → 1–6., regi_zh1.jpg → 7–12., regi_zh2.jpg → 13–20. kérdés).
  * A `correct` mező alapesetben a lapon bekarikázott válasz; ahol szakmailag
  * vitatható volt, ott `note` jelzi.
  */
 export const OLD_QUESTIONS: Question[] = [
+  {
+    id: 'old-01',
+    source: 'old',
+    category: 'Tőkeszámítás, veszteségeloszlás és IFRS 9',
+    question: 'Melyik igaz?',
+    options: [
+      'Az LGD megmutatja, hogy csőd esetén mekkora lesz a hitelhez kapcsolódó veszteség.',
+      'Az aggregálási probléma azt jelenti, hogy különböző veszteségeloszlások hányadosaként határozzuk meg egy portfólió veszteségeloszlását.',
+      'A csődvalószínűség megmutatja, hogy mekkora a valószínűsége annak, hogy egy portfólión a veszteség pontosan a kockázati értékkel lesz egyenlő.',
+      'Az EAD megmutatja, hogy egy hitelnek mekkora a fedezetekkel csökkentett része.',
+    ],
+    correct: 0,
+    explanation:
+      'Az LGD (loss given default) a csőd esetén bekövetkező veszteség (aránya); Veszteség = PD × LGD × EAD. Az EAD a csődkori kitettség, nem a fedezettel csökkentett rész – a fedezet az LGD-t csökkenti. A PD egy adós csődjének valószínűsége, nem a VaR-ral egyező veszteségé. Az aggregálási probléma az egyedi kockázatok portfólió-szintű összegzésének (korrelációk) nehézsége, nem eloszlások hányadosa.',
+  },
+  {
+    id: 'old-02',
+    source: 'old',
+    category: 'Klasszifikációs és scoring módszerek',
+    question: 'A naiv Bayes-i eljárásban',
+    options: [
+      'Feltesszük, hogy a magyarázó változók együttes eloszlása kisebb, mint az ezek peremeloszlásainak szorzata.',
+      'Lineáris regressziót alkalmazunk.',
+      'Feltesszük, hogy az egyes magyarázó változók egymástól függetlenek.',
+      'Logisztikus regressziót alkalmazunk.',
+    ],
+    correct: 2,
+    explanation:
+      'A naiv Bayes lényege a (csoporton belüli) függetlenségi feltevés: az együttes eloszlás a peremeloszlások SZORZATA (nem kisebb annál). Így a log-odds a változónkénti „weight of evidence”-szerű tagok összegére bomlik. Nem regressziós eljárás; a logisztikus regresszió a „SAS módszer” általánosításában jelenik meg.',
+  },
+  {
+    id: 'old-03',
+    source: 'old',
+    category: 'Klasszifikációs és scoring módszerek',
+    question: 'Melyik igaz?',
+    options: [
+      'A lineáris regresszió alapfeltevései megegyeznek az LDA alapfeltevéseivel.',
+      'Mind az LDA, mind a lineáris regresszió szerint az egyes magyarázó változók súlyai arányosak a kovariancia mátrix inverzének és a várható érték vektorok különbségének a szorzatával.',
+      'Az LDA Fisher-féle közelítése felteszi, hogy a magyarázó változók normális eloszlásúak.',
+      'A Fisher-féle eljárás minimalizálja a csoportok közti távolságot.',
+    ],
+    correct: 1,
+    explanation:
+      'Mindkét módszer súlyvektora ∝ Σ⁻¹(μ₁ − μ₀), ezért az eredményük lényegében megegyezik – a feltevéseik viszont eltérnek. A Fisher-féle megközelítés nem igényel normalitást: a csoportok KÖZTI szórást maximalizálja a csoportokon belülihez képest (nem minimalizálja a távolságot).',
+  },
+  {
+    id: 'old-04',
+    source: 'old',
+    category: 'Klasszifikációs és scoring módszerek',
+    question: 'Mi a weight of evidence?',
+    options: [
+      'A log-odds ratio inverze.',
+      'A magyarázó változók becsült együtthatói a logisztikus regresszióban.',
+      'A hibatag súlya az LDA-ban.',
+      'A magyarázó változók csődösök és nem csődösök közötti előfordulási valószínűségének a hányadosa.',
+    ],
+    correct: 3,
+    explanation:
+      'A WoE egy kategória előfordulási valószínűségének aránya a nem csődösök és a csődösök között (pontosabban ennek logaritmusa). A naiv Bayes log-oddsa ezek összegeként áll elő, a „SAS módszerben” pedig a kategóriák woe-értéke lesz a logisztikus regresszió magyarázó változója – tehát nem maga az együttható.',
+  },
+  {
+    id: 'old-05',
+    source: 'old',
+    category: 'Klasszifikációs és scoring módszerek',
+    question: 'Melyik igaz?',
+    options: [
+      'A hozamgörbe emelkedése általában csökkenti az NII-t.',
+      'A distance to default fordítottan arányos az eszközérték és a hitelek nominális értékének különbségével.',
+      'Khi-négyzet statisztika alkalmatlan folytonos változók diszkretizálására.',
+      'Az opciós alapú módszernél az eszközök eloszlása normális.',
+    ],
+    correct: 3,
+    explanation:
+      'Az opciós (Merton/KMV) módszer az eszközérték normális eloszlására (pontosabban normális hozamaira) építve számol: a DD azt mutatja, hány szórásnyira van az eszközérték a csődküszöbtől, vagyis EGYENESEN arányos az eszközérték és a nominális adósság különbségével. A khi-négyzet statisztika épp a diszkretizálás (kategóriák összevonása) egyik eszköze.',
+    note:
+      'A régi ZH-n ez volt bekarikázva. Szigorúan véve a Merton-modellben az eszközérték lognormális (a hozam normális); az NII hozamgörbe-érzékenysége pedig a bank átárazási pozíciójától függ – a tananyag ezt nem rögzíti.',
+  },
+  {
+    id: 'old-06',
+    source: 'old',
+    category: 'Klasszifikációs és scoring módszerek',
+    question: 'Statisztikai döntéselméletben',
+    options: [
+      'Megpróbáljuk megbecsülni, mekkora a csőd feltételes valószínűsége.',
+      'A cut-off-ot úgy választjuk meg, hogy a csőd és nem csőd feltételes valószínűsége megegyezzen.',
+      'Megbecsüljük az egyes magyarázó változók előfordulási valószínűségét.',
+      'Outlier-ek használatának nincs értelme.',
+    ],
+    correct: 0,
+    explanation:
+      'A statisztikai döntéselméleti keretben a csőd magyarázó változókra vett feltételes valószínűségét becsüljük, erre épül a döntés. A cut-off-nál nem a valószínűségeket, hanem a statisztikai hibák várható (költséggel súlyozott) értékét tesszük egyenlővé.',
+  },
   {
     id: 'old-07',
     source: 'old',

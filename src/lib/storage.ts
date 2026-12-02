@@ -69,9 +69,19 @@ function write(key: string, value: unknown) {
 
 // --- egyszerű reaktív tároló, hogy minden fül azonnal frissüljön ---
 
-let exams: ExamResult[] = read<ExamResult[]>(KEY_EXAMS, [])
-let stats: StatMap = read<StatMap>(KEY_STATS, {})
-let log: PracticeLog = read<PracticeLog>(KEY_LOG, [])
+/** sérült / régi formátumú adat esetén üres értékre esünk vissza */
+function readArray<T>(key: string): T[] {
+  const v = read<unknown>(key, [])
+  return Array.isArray(v) ? (v as T[]) : []
+}
+function readObject<T extends object>(key: string): T {
+  const v = read<unknown>(key, {})
+  return v && typeof v === 'object' && !Array.isArray(v) ? (v as T) : ({} as T)
+}
+
+let exams: ExamResult[] = readArray<ExamResult>(KEY_EXAMS)
+let stats: StatMap = readObject<StatMap>(KEY_STATS)
+let log: PracticeLog = readArray<PracticeLog[number]>(KEY_LOG)
 const listeners = new Set<() => void>()
 
 function emit() {
@@ -81,9 +91,9 @@ function emit() {
 function subscribe(l: () => void) {
   listeners.add(l)
   const onStorage = (e: StorageEvent) => {
-    if (e.key === KEY_EXAMS) exams = read(KEY_EXAMS, [])
-    if (e.key === KEY_STATS) stats = read(KEY_STATS, {})
-    if (e.key === KEY_LOG) log = read(KEY_LOG, [])
+    if (e.key === KEY_EXAMS) exams = readArray<ExamResult>(KEY_EXAMS)
+    if (e.key === KEY_STATS) stats = readObject<StatMap>(KEY_STATS)
+    if (e.key === KEY_LOG) log = readArray<PracticeLog[number]>(KEY_LOG)
     l()
   }
   window.addEventListener('storage', onStorage)
